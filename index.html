@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Speed & Easy Vocab – Learn English & German</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+        --maroon: #3d0a18;
+        --maroon-mid: #5a1228;
+        --card-dark: #2a0810;
+        --card-flip-en: #c0392b;
+        --card-flip-de: #9b2c2c;
+        --card-match: #0f6e56;
+        --green: #1d9e75;
+        --red: #e24b4a;
+        --cream: #faf7f2;
+        --text: #1a0a10;
+        --border: rgba(60,10,30,0.12);
+        --font-display: 'Playfair Display', serif;
+        --font-body: 'DM Sans', sans-serif;
+    }
+
+    body { background: var(--cream); color: var(--text); font-family: var(--font-body); min-height: 100vh; padding-bottom: 50px; }
+
+    /* Header Styling */
+    .header {
+        background: linear-gradient(135deg, var(--maroon) 0%, var(--maroon-mid) 100%);
+        color: #f9e8ee; padding: 1.5rem; text-align: center;
+    }
+    .header h1 { font-family: var(--font-display); font-size: 1.6rem; }
+    .header p { font-size: 0.85rem; color: #d4a0b8; margin-top: 5px; }
+
+    .main { max-width: 900px; margin: 0 auto; padding: 1.5rem; }
+
+    /* Stats Bar */
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 1.5rem; }
+    .stat { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 12px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+    .stat-label { font-size: 10px; color: #7a6068; text-transform: uppercase; font-weight: 600; margin-bottom: 4px; }
+    .stat-val { font-size: 22px; font-weight: 600; font-family: var(--font-display); }
+
+    /* Progress & Timing */
+    .progress-bar { height: 8px; background: #e8dde2; border-radius: 4px; overflow: hidden; margin-bottom: 15px; }
+    .progress-fill { height: 100%; background: var(--green); width: 100%; transition: width 1s linear; }
+
+    /* Selection & Start */
+    .controls { margin-bottom: 2rem; text-align: center; }
+    select {
+        width: 100%; max-width: 400px; padding: 12px; border-radius: 8px; border: 1.5px solid var(--border);
+        font-family: var(--font-body); font-size: 16px; margin-bottom: 15px;
+    }
+    .start-btn {
+        padding: 12px 40px; border-radius: 12px; background: white; border: 1.5px solid #ccc;
+        cursor: pointer; font-weight: 600; font-size: 16px; transition: 0.2s;
+    }
+    .start-btn:hover { background: #f0e8ec; }
+
+    /* Study Table */
+    .study-wrap { border-radius: 12px; overflow: hidden; border: 1px solid var(--border); background: white; margin-top: 1rem; }
+    .study-table { width: 100%; border-collapse: collapse; }
+    .study-table th { background: var(--maroon); color: white; padding: 15px; text-align: left; }
+    .study-table td { padding: 12px 15px; border-bottom: 1px solid #f0e8ec; font-size: 16px; }
+
+    /* Cards Grid */
+    .cards-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; margin-top: 1rem; }
+    .card-wrap { aspect-ratio: 0.7; perspective: 1000px; cursor: pointer; }
+    .card-inner { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.4s; border-radius: 10px; }
+    .card-wrap.flipped .card-inner { transform: rotateY(180deg); }
+    
+    .card-face { position: absolute; inset: 0; backface-visibility: hidden; border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 5px; text-align: center; }
+    
+    /* Front face - THE PINK FLOWER DESIGN */
+    .card-face.front { background: var(--card-dark); box-shadow: inset 0 0 15px rgba(0,0,0,0.5); }
+    .flower-svg { width: 60%; fill: #e8b4c8; filter: drop-shadow(0 0 2px rgba(0,0,0,0.2)); }
+
+    /* Back faces */
+    .card-face.back { transform: rotateY(180deg); color: white; }
+    .card-face.back.en { background: var(--card-flip-en); }
+    .card-face.back.de { background: var(--card-flip-de); }
+    .card-face.back.correct { background: var(--card-match) !important; opacity: 0.6; }
+    .card-word { font-size: 12px; font-weight: 600; font-family: var(--font-display); line-height: 1.2; }
+
+    /* Animations */
+    @keyframes shake {
+        25% { transform: rotateY(180deg) translateX(-6px); }
+        75% { transform: rotateY(180deg) translateX(6px); }
+    }
+    .shake { animation: shake 0.3s ease-in-out; }
+
+    .result-screen { text-align: center; padding: 3rem; background: white; border-radius: 15px; border: 1px solid var(--border); }
+    .hidden { display: none !important; }
+
+    @media (max-width: 650px) { .cards-grid { grid-template-columns: repeat(4, 1fr); } }
+</style>
+</head>
+<body>
+
+<div class="header">
+    <h1>Speed &amp; Easy Vocab</h1>
+    <p>EN: Match the pairs! | DE: Finde die Paare!</p>
+</div>
+
+<div class="main">
+    <div id="startScreen" class="controls">
+        <select id="levelSelect">
+            <option value="A1">A1 – Beginner / Anfänger</option>
+            <option value="A2">A2 – Elementary / Grundkenntnisse</option>
+            <option value="B1">B1 – Intermediate / Mittelstufe</option>
+            <option value="B2">B2 – Upper-Intermediate / Fortgeschrittene</option>
+            <option value="C1">C1 – Advanced / Fachkundig</option>
+            <option value="C2">C2 – Mastery / Exzellent</option>
+        </select><br>
+        <button class="start-btn" onclick="startGame()">Start Game / Spiel Starten</button>
+    </div>
+
+    <div id="gameUI" class="hidden">
+        <div class="stats">
+            <div class="stat"><div class="stat-label">Round / Runde</div><div class="stat-val" id="statRound">1</div></div>
+            <div class="stat"><div class="stat-label">Pairs / Paare</div><div class="stat-val" id="statPairs">0 / 7</div></div>
+            <div class="stat"><div class="stat-label">Words / Wörter</div><div class="stat-val" id="statWords">0</div></div>
+            <div class="stat"><div class="stat-label">Time / Zeit</div><div class="stat-val" id="statTime">0s</div></div>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <p id="phaseMsg" style="text-align:center; font-weight: 500;"></p>
+
+        <div id="studyArea" class="hidden study-wrap">
+            <table class="study-table">
+                <thead><tr><th>English / Englisch</th><th>German / Deutsch</th></tr></thead>
+                <tbody id="studyBody"></tbody>
+            </table>
+        </div>
+
+        <div id="cardsArea" class="hidden">
+            <div class="cards-grid" id="cardsGrid"></div>
+        </div>
+
+        <div id="resultArea" class="hidden result-screen">
+            <h2 id="resultTitle"></h2>
+            <p id="resultMsg" style="margin: 15px 0; font-size: 18px;"></p>
+            <button class="start-btn" onclick="nextRound()">Next Round / Nächste Runde</button>
+        </div>
+    </div>
+</div>
+
+<svg style="display:none">
+  <symbol id="flower" viewBox="0 0 60 60">
+    <ellipse cx="30" cy="14" rx="8" ry="11" transform="rotate(0 30 30)"/>
+    <ellipse cx="30" cy="14" rx="8" ry="11" transform="rotate(51.4 30 30)"/>
+    <ellipse cx="30" cy="14" rx="8" ry="11" transform="rotate(102.8 30 30)"/>
+    <ellipse cx="30" cy="14" rx="8" ry="11" transform="rotate(154.2 30 30)"/>
+    <ellipse cx="30" cy="14" rx="8" ry="11" transform="rotate(205.6 30 30)"/>
+    <ellipse cx="30" cy="14" rx="8" ry="11" transform="rotate(257 30 30)"/>
+    <ellipse cx="30" cy="14" rx="8" ry="11" transform="rotate(308.4 30 30)"/>
+    <circle cx="30" cy="30" r="9" fill="rgba(0,0,0,0.1)"/>
+  </symbol>
+</svg>
+
+<script>
+const vocab = {
+    A1: [{en:'the sun',de:'die Sonne'},{en:'the moon',de:'der Mond'},{en:'the bread',de:'das Brot'},{en:'the house',de:'das Haus'},{en:'the dog',de:'der Hund'},{en:'the cat',de:'die Katze'},{en:'the water',de:'das Wasser'}],
+    A2: [{en:'the vacation',de:'der Urlaub'},{en:'the neighbor',de:'der Nachbar'},{en:'the gift',de:'das Geschenk'},{en:'the key',de:'der Schlüssel'},{en:'the mistake',de:'der Fehler'},{en:'the bridge',de:'die Brücke'},{en:'the beach',de:'der Strand'}],
+    B1: [{en:'the future',de:'die Zukunft'},{en:'the success',de:'der Erfolg'},{en:'the memory',de:'die Erinnerung'},{en:'the freedom',de:'die Freiheit'},{en:'the truth',de:'die Wahrheit'},{en:'the environment',de:'die Umwelt'},{en:'the decision',de:'die Entscheidung'}],
+    B2: [{en:'the achievement',de:'die Leistung'},{en:'the challenge',de:'die Herausforderung'},{en:'the source',de:'die Quelle'},{en:'the strategy',de:'die Strategie'},{en:'the perspective',de:'die Perspektive'},{en:'the equipment',de:'die Ausrüstung'},{en:'the transition',de:'der Übergang'}],
+    C1: [{en:'the prerequisite',de:'die Voraussetzung'},{en:'ambiguous',de:'mehrdeutig'},{en:'to facilitate',de:'erleichtern'},{en:'inevitable',de:'unvermeidlich'},{en:'the feasibility',de:'die Machbarkeit'},{en:'profound',de:'tiefgründig'},{en:'to scrutinize',de:'prüfen'}],
+    C2: [{en:'the ignominy',de:'die Schmach'},{en:'the pittance',de:'der Hungerlohn'},{en:'to exacerbate',de:'verschlimmern'},{en:'to ruminate',de:'grübeln'},{en:'abstruse',de:'abstrus'},{en:'mendacious',de:'verlogen'},{en:'voracious',de:'unersättlich'}]
+};
+
+let S = { level:'A1', round:1, wordsLearned:0, pairs:[], timer:null, timeLeft:0, flipped:[], pairsFound:0, canFlip:true };
+
+function $(id){ return document.getElementById(id); }
+function shuffle(a){ return [...a].sort(()=>Math.random()-0.5); }
+
+function startGame(){
+    S.level = $('levelSelect').value;
+    S.wordsLearned = 0; S.round = 1;
+    $('startScreen').classList.add('hidden');
+    $('gameUI').classList.remove('hidden');
+    setupRound();
+}
+
+function setupRound(){
+    S.pairs = shuffle(vocab[S.level] || vocab.A1).slice(0,7);
+    S.pairsFound = 0; S.flipped = []; S.canFlip = true;
+    $('statRound').textContent = S.round;
+    $('statPairs').textContent = '0 / 7';
+    showStudy();
+}
+
+function showStudy(){
+    $('studyArea').classList.remove('hidden');
+    $('cardsArea').classList.add('hidden');
+    $('resultArea').classList.add('hidden');
+    $('studyBody').innerHTML = S.pairs.map(p=>`<tr><td>${p.en}</td><td>${p.de}</td></tr>`).join('');
+    $('phaseMsg').innerHTML = "Study Phase: 60s / Lernphase: 60s";
+    startTimer(60, startMatch);
+}
+
+function startMatch(){
+    $('studyArea').classList.add('hidden');
+    $('cardsArea').classList.remove('hidden');
+    $('phaseMsg').innerHTML = "Match Phase: 90s / Spielphase: 90s";
+    let items = [];
+    S.pairs.forEach((p,i)=>{
+        items.push({ id: i, lang: 'en', word: p.en });
+        items.push({ id: i, lang: 'de', word: p.de });
+    });
+    let shuffled = shuffle(items);
+    $('cardsGrid').innerHTML = shuffled.map(c=>`
+        <div class="card-wrap" onclick="handleFlip(this)" data-id="${c.id}" data-lang="${c.lang}">
+            <div class="card-inner">
+                <div class="card-face front"><svg class="flower-svg"><use href="#flower"/></svg></div>
+                <div class="card-face back ${c.lang}"><div class="card-word">${c.word}</div></div>
+            </div>
+        </div>
+    `).join('');
+    startTimer(90, () => { if(S.pairsFound < 7) endRound(false); });
+}
+
+function startTimer(secs, done){
+    clearInterval(S.timer);
+    S.timeLeft = secs;
+    let total = secs;
+    S.timer = setInterval(()=>{
+        $('statTime').textContent = S.timeLeft + 's';
+        $('progressFill').style.width = (S.timeLeft/total*100)+'%';
+        if(S.timeLeft <= 0){ clearInterval(S.timer); done(); }
+        S.timeLeft--;
+    }, 1000);
+}
+
+function handleFlip(el){
+    if(!S.canFlip || el.classList.contains('flipped')) return;
+    el.classList.add('flipped');
+    S.flipped.push(el);
+    if(S.flipped.length === 2){
+        S.canFlip = false;
+        let [a, b] = S.flipped;
+        if(a.dataset.id === b.dataset.id && a.dataset.lang !== b.dataset.lang){
+            S.pairsFound++; S.wordsLearned++;
+            a.querySelector('.back').classList.add('correct');
+            b.querySelector('.back').classList.add('correct');
+            $('statPairs').textContent = S.pairsFound + ' / 7';
+            $('statWords').textContent = S.wordsLearned;
+            S.flipped = []; S.canFlip = true;
+            if(S.pairsFound === 7) setTimeout(()=>endRound(true), 500);
+        } else {
+            a.querySelector('.card-inner').classList.add('shake');
+            b.querySelector('.card-inner').classList.add('shake');
+            setTimeout(()=>{
+                a.classList.remove('flipped'); b.classList.remove('flipped');
+                a.querySelector('.card-inner').classList.remove('shake');
+                b.querySelector('.card-inner').classList.remove('shake');
+                S.flipped = []; S.canFlip = true;
+            }, 1000);
+        }
+    }
+}
+
+function endRound(win){
+    clearInterval(S.timer);
+    $('cardsArea').classList.add('hidden');
+    $('resultArea').classList.remove('hidden');
+    $('resultTitle').innerHTML = win ? "Round Clear! / Runde geschafft!" : "Time's Up! / Zeit abgelaufen!";
+    $('resultMsg').innerHTML = win ? `You've learned ${S.wordsLearned} words! / Du hast ${S.wordsLearned} Wörter gelernt!` : "Try again! / Versuche es noch einmal!";
+}
+
+function nextRound(){ S.round++; setupRound(); }
+</script>
+</body>
+</html>
